@@ -71,7 +71,7 @@
         e("div", { class: "brand" }, e("img", { class: "logo", src: "../favicon.png", alt: "" }), "iSkala HR"),
         e("nav", { "aria-label": "Main" }, link("../#/home", "Home"), nav?.employees && link("../#/employees", "Employees"), link("../#/leave", "Leave / Permissions / WFH"),
           nav?.approvals && link("../#/approvals", "Approvals"), link("../#/holidays", "Holidays"), link("./", "Password Vault", true)),
-        e("span", { class: "small" }, me?.name || "")),
+        e("div", { class: "row" }, e("span", { class: "small" }, me?.name || ""), window.HRTheme && HRTheme.button())),
       e("main", { class: "page" }, ...body));
   }
   // Employees and Approvals only show for people who have them in HR. Not security, just the menu.
