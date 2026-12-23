@@ -1,0 +1,31 @@
+/* Christmas decorations. Everything hangs off html.festive, which festive.js sets only in season. */
+.fx-snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.fx-btn{position:fixed;left:16px;bottom:16px;z-index:9;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--field);background:var(--surface);color:var(--muted);cursor:pointer;box-shadow:0 4px 14px rgba(20,30,70,.16)}
+.fx-btn:hover,.festive .fx-btn{color:var(--accent-tx)}
+.fx-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* On phones a floating button would cover the cards, so it sits in the empty corner of the header instead */
+@media(max-width:640px){.fx-btn,.festive .fx-btn{position:absolute;top:10px;right:16px;left:auto;bottom:auto;background:transparent;border-color:rgba(255,255,255,.6);color:#fff;box-shadow:none}.fx-btn:focus-visible{outline-color:#fff}}
+
+/* String of lights under the header: two layers that take turns glowing */
+.festive .top{position:relative}
+.festive .top::before,.festive .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:url(lights-a.svg) repeat-x;pointer-events:none;animation:fx-glow 4s ease-in-out infinite alternate}
+.festive .top::after{background-image:url(lights-b.svg);animation-delay:-4s}
+@keyframes fx-glow{from{opacity:1}to{opacity:.6}}
+.festive .page{padding-top:40px}
+
+/* Santa hat on the header logo */
+.festive .top .brand{position:relative}
+.festive .top .brand::before{content:"";position:absolute;left:-9px;top:-11px;width:29px;height:24px;background:url(hat.svg) center/contain no-repeat;transform:rotate(-16deg);pointer-events:none}
+
+/* Snow resting on the home cards and the sign-in card */
+.festive .hm-stat{position:relative}
+.festive .hm-stat::before,.festive .lp-card .si-box::before{content:"";position:absolute;left:4px;right:4px;top:-8px;height:18px;background:url(snowcap.svg) center/100% 100% no-repeat;pointer-events:none}
+:root[data-theme=dark].festive .hm-stat::before{opacity:.88}
+.festive .lp-card .si-box{position:relative}
+
+/* The sign-in page paints its own dark background, so move that to the page and let snow show through */
+@supports selector(:has(*)){.festive body:has(.lp){background:#0B0E14}.festive .lp{background:transparent}}
+
+@media(prefers-reduced-motion:reduce){.festive .top::before,.festive .top::after{animation:none}}
+@media print{.fx-snow,.fx-btn,.festive .top::before,.festive .top::after,.festive .top .brand::before,.festive .hm-stat::before{display:none}}
