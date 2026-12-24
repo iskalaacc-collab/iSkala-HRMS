@@ -416,7 +416,7 @@ function WBLOCK(d,reload){let wf=d.wfh,parts=[],top=[];
   dt.addEventListener("change",()=>{if(!dt.value){live.hidden=!0;return}let wd=new Date(dt.value+"T00:00:00Z").getUTCDay();live.hidden=!1;
    if(wf.limits.blockBridge&&(wd===4||wd===0)){live.className="lv-live warn";live.textContent=`${HMW(dt.value)} is next to the weekend, so WFH is usually not allowed that day.`}
    else{live.className="lv-live";live.textContent=`WFH on ${HMW(dt.value)}. It counts toward that week's ${wf.limits.perWeek}-day allowance.`}});
-  fm.addEventListener("submit",ev=>{ev.preventDefault(),H(sb,!0,"Submitting…"),E(async()=>{try{let v2=I(fm);await u("wfh.request",{employeeId:d.employee.id,date:v2.date,reason:v2.reason}),f("ok","WFH requested.")}finally{H(sb,!1,"Request WFH"),await reload()}})});
+  fm.addEventListener("submit",ev=>{ev.preventDefault(),H(sb,!0,"Submitting…"),E(async()=>{try{let v2=I(fm);let r2=await u("wfh.request",{employeeId:d.employee.id,date:v2.date,reason:v2.reason});f("ok",r2&&r2.status==="APPROVED"?`WFH approved for ${HMW(v2.date)}.`:"WFH requested.")}finally{H(sb,!1,"Request WFH"),await reload()}})});
   top.push(e("section",{class:"card"},e("h2",{style:"margin:0 0 14px"},"Request work from home"),fm))}
  top.push(info);
  parts.push(e("div",{class:top.length>1?"lv-grid":""},...top));
