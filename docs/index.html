@@ -89,6 +89,9 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;colo
 .hm-gift{width:36px;height:36px;border-radius:10px;background:var(--gift-bg);color:var(--warn-tx);display:flex;align-items:center;justify-content:center;flex:none}
 @media(max-width:640px){.hm-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hm-stat{padding:14px}.hm-stat .t{flex-direction:column;align-items:flex-start}.hm-stat .v b{font-size:28px}}
 .hm-head a{white-space:nowrap}
+.out-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.out-tabs .lv-chip{padding:0 6px}
+.out-pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;margin:8px 0 14px}.out-pick .btn{padding:0;font-size:20px;line-height:1}.out-pick input{min-width:0;width:100%}
+.out-day{font-weight:600;font-size:14px;margin-bottom:6px}
 .hm-hol{background:var(--accent);color:#fff;border:0}.hm-hol .muted{color:rgba(255,255,255,.85)}
 .tab{border-radius:18px;padding:18px 20px;gap:10px}
 .tab .v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.tab .n{font-size:34px}.tab .ss{display:none;font-size:11px;color:var(--muted)}
@@ -273,6 +276,25 @@ function HMAPPR(kind,r,reload){
  ap.addEventListener("click",()=>E(async()=>{H(ap,!0,"Saving…");try{await u(act,{id:r.id,decision:"APPROVED"}),f("ok","Approved.")}finally{await reload()}}));
  rj.addEventListener("click",()=>E(async()=>{let why=await D(`Reject ${what}`,`${r.employeeName}: ${label}.`);why&&(await u(act,{id:r.id,decision:"REJECTED",note:why}),f("ok","Rejected."),await reload())}));
  return e("div",{class:"hm-item"},AV({fullName:r.employeeName},40),e("div",{class:"who"},e("a",{href:`#/leave/${r.employeeId}`,style:"font-weight:600;color:var(--ink);text-decoration:none"},r.employeeName),e("span",{class:"small muted"},label)),e("div",{class:"row"},rj,ap))}
+function OUTLIST(rows,empty){return rows.length?e("div",{},...rows.map(o=>e("div",{class:"hm-row"},AV(o,34),e("span",{class:"grow",style:"font-weight:600;font-size:14px"},o.fullName),e("span",{class:"hm-pill"},o.status)))):e("p",{class:"muted",style:"margin:0"},empty)}
+// Admins only (the server checks too): the "Who is out" card with a day picker.
+function OUTCARD(feed){
+ let today=feed.today,cur=today,seq=0,data=new Map([[today,{out:feed.outToday,closed:null}]]);
+ let add=(d,n)=>{let t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+ let chips=[["Yesterday",-1],["Today",0],["Tomorrow",1]].map(([t,n])=>e("button",{type:"button",class:"lv-chip","data-d":add(today,n),onclick:()=>go(add(today,n))},t));
+ let pick=e("input",{type:"date",required:!0,"aria-label":"Choose a day",onchange:()=>{pick.value?go(pick.value):pick.value=cur}});
+ let step=(t,label,n)=>e("button",{type:"button",class:"btn","aria-label":label,title:label,onclick:()=>go(add(cur,n))},t);
+ let title=e("div",{class:"out-day"}),body=e("div",{"aria-live":"polite"});
+ let paint=()=>{pick.value=cur;chips.forEach(c=>{let on=c.dataset.d===cur;c.classList.toggle("on",on);c.setAttribute("aria-pressed",String(on))});
+  title.textContent=new Date(cur+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  let r=data.get(cur);if(!r){body.replaceChildren(e("p",{class:"muted",style:"margin:0"},"Loading…"));return}
+  let note=r.closed?e("p",{class:"muted small",style:"margin:0 0 6px"},r.closed==="Weekend"?"Weekend, not a work day.":`Public holiday: ${r.closed}.`):null;
+  body.replaceChildren(...[note,r.closed&&!r.out.length?null:OUTLIST(r.out,cur<today?"Everyone was in.":cur===today?"Everyone is in today.":"Nobody has approved time off yet.")].filter(Boolean))};
+ let go=async d=>{let my=++seq;cur=d;paint();
+  try{let r=await u("out.list",{date:d});data.set(d,r);if(my===seq)paint()}
+  catch(er){if(my!==seq)return;if(!data.has(d))body.replaceChildren(e("p",{class:"muted",style:"margin:0"},"Could not load this day."));E(async()=>{throw er})}};
+ paint();go(today);
+ return e("section",{class:"card"},e("div",{class:"hm-head"},e("h2",{},"Who is out")),e("div",{class:"out-tabs"},...chips),e("div",{class:"out-pick"},step("‹","Previous day",-1),pick,step("›","Next day",1)),title,body)}
 function HOME(){
  let first=p.employee?p.employee.fullName.split(" ")[0]:"";
  let hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
@@ -309,7 +331,7 @@ function HOME(){
     ...(sm.wfh?sm.wfh.rows:[]).map(r=>({d:r.date,t:"Work from home",when:HMW(r.date),len:"1 day",s:r.status}))].sort((a,b)=>a.d<b.d?1:-1).slice(0,5);
    left.append(e("section",{class:"card"},e("div",{class:"hm-head"},e("h2",{},"My recent requests"),e("a",{href:"#/leave",class:"small",style:"font-weight:600;text-decoration:none"},"See all")),
     all.length?e("div",{},...all.map(r=>e("div",{class:"hm-req"},e("span",{style:"font-weight:600"},r.t),e("span",{class:"muted small hide"},r.when),e("span",{class:"muted small hide"},r.len),e("span",{class:`chip s-${r.s}`},LSL[r.s]||r.s)))):e("p",{class:"muted",style:"margin:0"},"No requests yet this year.")))}
-  right.append(e("section",{class:"card"},e("div",{class:"hm-head"},e("h2",{},"Who is out today")),feed.outToday.length?e("div",{},...feed.outToday.map(o=>e("div",{class:"hm-row"},AV(o,34),e("span",{class:"grow",style:"font-weight:600;font-size:14px"},o.fullName),e("span",{class:"hm-pill"},o.status)))):e("p",{class:"muted",style:"margin:0"},"Everyone is in today.")));
+  right.append(p.can.browseOut?OUTCARD(feed):e("section",{class:"card"},e("div",{class:"hm-head"},e("h2",{},"Who is out today")),OUTLIST(feed.outToday,"Everyone is in today.")));
   if(feed.celebrations.length){right.append(e("section",{class:"card"},e("div",{class:"hm-head"},e("h2",{},"Celebrations")),...feed.celebrations.map(c=>{let g=e("span",{class:"hm-gift"});g.innerHTML=HMGIFT;let when=c.date===feed.today?"Today":HMW(c.date);return e("div",{class:"hm-row"},g,e("div",{class:"grow"},e("span",{style:"font-weight:600;font-size:14px"},c.fullName),e("span",{class:"small muted"},c.kind==="BIRTHDAY"?`Birthday · ${when}`:`${c.years} year${c.years===1?"":"s"} at iSkala · ${when}`)))})))}
   if(feed.nextHoliday){let nh=feed.nextHoliday;right.append(e("section",{class:"card hm-hol"},e("div",{class:"small muted",style:"font-weight:600"},"Next public holiday"),e("div",{style:"font-size:21px;font-weight:700;margin:4px 0"},nh.name),e("div",{class:"small muted"},nh.date===feed.today?"Today · office closed":`${new Date(nh.date+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})} · office closed`)))}
  })}
