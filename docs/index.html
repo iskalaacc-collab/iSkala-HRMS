@@ -185,10 +185,48 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;colo
 .lp-cord:active{cursor:grabbing}.lp-cord:focus-visible{outline:3px solid #FFD27A;outline-offset:2px}
 .lp-hint{margin:0;font-size:14px;color:rgba(255,255,255,.75);padding:8px 16px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.04)}
 .lp-card{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:48px 24px}
-.lp-card .si-box{background:var(--surface);color:var(--ink);border-radius:20px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(16px) scale(.98);transition:opacity .5s,transform .5s,visibility 0s .5s}
-.lp.on .lp-card .si-box{opacity:1;visibility:visible;transform:none;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 120px rgba(255,206,120,.22);transition:opacity .6s .2s,transform .6s .2s,visibility 0s}
-@media(max-width:820px){.lp{grid-template-columns:1fr;align-content:start}.lp-logo{top:20px;left:20px}.lp-stage{padding:72px 16px 0}.lp-lamp{transform:translateX(20px) scale(.68);margin:-62px 0 -70px}.lp-card{padding:12px 16px 40px;align-items:flex-start}.lp-card .si-box{padding:28px 22px}}
-@media(prefers-reduced-motion:reduce){.lp *,.lp::before{transition:none!important}}
+/* Sign-in card: a liquid glass panel over a night room that appears when the lamp goes on. The lamp itself is styled above. */
+.lp{--lg-ink:#12151d;--lg-soft:#2f3542;--lg-tint:rgba(240,240,246,.66);--lg-tint2:rgba(214,218,232,.56);--lg-field:rgba(255,255,255,.5);--lg-rim:rgba(255,255,255,.95);--lg-btn:#14161d;--lg-btn-tx:#fff}
+:root[data-theme=dark] .lp{--lg-ink:#F3F5FA;--lg-soft:#CBD1DE;--lg-tint:rgba(22,26,38,.62);--lg-tint2:rgba(16,20,32,.54);--lg-field:rgba(255,255,255,.1);--lg-rim:rgba(255,255,255,.5);--lg-btn:#F1F3F9;--lg-btn-tx:#14161d}
+.lp-room{position:absolute;inset:0;z-index:-2;background:url(login-room.webp) 60% 50%/cover no-repeat;opacity:0;transition:opacity 1.1s;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.1) 12%,#000 56%);mask-image:linear-gradient(90deg,rgba(0,0,0,.1) 12%,#000 56%)}
+.lp.on .lp-room{opacity:1}
+@supports selector(:has(*)){body:has(.lp){background:#0B0E14}.lp{background:transparent}}
+.lp-card .si-box{position:relative;max-width:480px;display:flex;flex-direction:column;padding:10px;border-radius:30px;color:var(--lg-ink);background:linear-gradient(140deg,var(--lg-tint),var(--lg-tint2));-webkit-backdrop-filter:blur(7px) saturate(1.5);backdrop-filter:blur(7px) saturate(1.5);box-shadow:0 30px 80px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.lp-card .si-box.lg-liquid{backdrop-filter:blur(5px) url(#lg-bend) saturate(1.5)}
+.lp-card .si-box::after,.lg-pane::after,.lg-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--lg-rim),inset 2px 2px 5px rgba(255,255,255,.55),inset -2px -3px 7px rgba(255,255,255,.3),inset 0 0 22px rgba(255,255,255,.16)}
+.lg-pane::after,.lg-tile::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 1px 1px 3px rgba(255,255,255,.35)}
+.lp.on .lp-card .si-box{opacity:1;visibility:visible;box-shadow:0 30px 80px rgba(0,0,0,.4),0 0 110px rgba(255,206,120,.16);transition:opacity .35s .15s,visibility 0s}
+.lp.on .lp-card .si-box.lg-new{animation:lg-drop .95s .15s cubic-bezier(.2,1.15,.35,1) backwards}
+.lp.on .lg-new .lg-pane{animation:lg-in .6s .6s backwards}.lp.on .lg-new .lg-form{animation:lg-in .6s .75s backwards}
+@keyframes lg-drop{0%{transform:scale(.34,.26);border-radius:50%}55%{border-radius:64px}100%{transform:none}}
+@keyframes lg-in{from{opacity:0;filter:blur(9px);transform:translateY(12px)}}
+.lg-pane{position:relative;z-index:1;border-radius:22px;padding:18px;color:#fff;background:linear-gradient(160deg,rgba(18,21,32,.5),rgba(18,21,32,.74));display:flex;flex-direction:column}
+.lg-txt{margin-top:auto}
+.lg-pill{position:relative;display:inline-block;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.lg-pane h3{font-size:22px;line-height:1.15;letter-spacing:-.02em;margin:10px 0 6px}.lg-pane p{margin:0 0 14px;font-size:14px;color:rgba(255,255,255,.88)}
+.lg-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lg-tile{position:relative;border-radius:14px;padding:10px;background:rgba(255,255,255,.1);font-size:12px;line-height:1.3;color:rgba(255,255,255,.9)}
+.lg-tile b{display:block;font-size:14px;color:#fff;margin-bottom:3px}
+.lg-tile .lg-n{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;background:rgba(255,255,255,.2);margin-bottom:8px}
+.lg-tile.now{background:rgba(255,255,255,.93);color:#12151d;font-weight:600}.lg-tile.now .lg-n{background:#12151d;color:#fff}
+.lg-form{padding:22px 20px 18px}
+.lp-card .lg-form h2{font-size:26px;margin:0 0 6px}.lg-form .lg-sub{margin:0 0 18px;color:var(--lg-soft)}.lg-sub b{color:var(--lg-ink);overflow-wrap:anywhere}
+.lg-form .muted{color:var(--lg-soft)}
+.lg-form input{background:var(--lg-field);color:var(--lg-ink);border:1px solid var(--lg-rim);box-shadow:inset 0 1px 4px rgba(20,24,40,.16),0 1px 2px rgba(20,24,40,.12)}
+.lg-form input::placeholder{color:var(--lg-soft)!important;opacity:1}
+.lg-form input:focus{outline:2px solid var(--lg-ink);outline-offset:1px;border-color:transparent;box-shadow:none}
+.lg-form .btn.primary{background:var(--lg-btn);border-color:var(--lg-btn);color:var(--lg-btn-tx);transition:transform .15s}.lg-form .btn.primary:active{transform:scale(.985)}
+.lg-form button:focus-visible,.lg-form a:focus-visible{outline:3px solid var(--lg-ink);outline-offset:2px}
+.lg-form .si-note{padding:0;background:none;color:var(--lg-soft);text-align:center}
+.lg-form .si-back{margin-bottom:12px;color:var(--lg-ink)}.lg-form .si-link{color:var(--lg-ink)}.lg-form .si-link:disabled{color:var(--lg-soft)}
+.lg-done{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:240px;text-align:center}
+.lg-ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lg-btn);color:var(--lg-btn-tx);animation:lg-pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes lg-pop{from{transform:scale(.3);opacity:0}}
+@media(min-width:821px) and (max-width:1339px){.lp-card{padding-block:28px}.lg-code .lg-pane{order:2}.lg-code .lg-pane p{display:none}.lg-code .lg-pane h3{margin-bottom:12px}.lg-code .lg-form{padding-block:14px 10px}}
+@media(min-width:1340px){.lp-card .si-box{max-width:820px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:480px}.lg-code .lg-pane{order:2}.lg-pane{padding:22px}.lg-pane h3{font-size:28px}.lg-form{display:flex;flex-direction:column;justify-content:center;padding:22px 24px}}
+@media(max-width:820px){.lp{grid-template-columns:1fr;align-content:start}.lp-logo{top:20px;left:20px}.lp-stage{padding:72px 16px 0}.lp-lamp{transform:translateX(20px) scale(.68);margin:-62px 0 -70px}.lp-card{padding:12px 16px 40px;align-items:flex-start}.lg-pane{order:2}.lg-form{padding:18px 14px}.lp-room{background-position:62% 50%;-webkit-mask-image:linear-gradient(rgba(0,0,0,.12) 14%,#000 52%);mask-image:linear-gradient(rgba(0,0,0,.12) 14%,#000 52%)}}
+@media(prefers-reduced-motion:reduce){.lp *,.lp::before{transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){.lp{--lg-tint:#F1F2F7;--lg-tint2:#E4E7F0}:root[data-theme=dark] .lp{--lg-tint:#1A1E28;--lg-tint2:#1A1E28}}
 .theme-btn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}.theme-btn:hover{background:rgba(255,255,255,.16)}.top .theme-btn:focus-visible{outline:3px solid #fff}
 /* Room for the dark mode button on laptop screens */
 @media(min-width:1000px) and (max-width:1420px){.top nav{gap:6px}.top nav a{padding:9px 11px}}
@@ -599,19 +637,53 @@ function LPWIRE(wrap,lamp,cord,hint,card){
  cord.addEventListener("pointerup",up);cord.addEventListener("pointercancel",up);
  cord.addEventListener("click",()=>{if(skip){skip=!1;return}cancelAnimationFrame(anim);let t0=performance.now(),step=now=>{let k2=Math.min(1,(now-t0)/140);set(40*k2);k2<1?anim=requestAnimationFrame(step):(toggle(),release(40))};anim=requestAnimationFrame(step)});
  label()}
-function j(t,n,s,top){
+var LGSTEPS=["Enter your work email","Type the 6-digit code","You're in"];
+function LGPANE(step){
+ let code=step==="code",tile=(t,s2,i)=>e("li",{class:"lg-tile"+(code&&i===1?" now":""),"aria-current":code&&i===1?"step":void 0},code?e("span",{class:"lg-n"},i===0?"✓":String(i+1)):null,s2?e("b",{},t):t,s2||null);
+ let tiles=code?LGSTEPS.map((q,i)=>tile(q,"",i)):[["Leave","Days off and balance"],["WFH","Work from home days"],["Early leave","Head out early"]].map((q,i)=>tile(q[0],q[1],i));
+ return e("aside",{class:"lg-pane"},e("div",{class:"lg-txt"},e("span",{class:"lg-pill"},code?"Almost there":"Good to see you"),e("h3",{},code?"One quick step to go":"Pick up where you left off"),e("p",{},code?"The code keeps your account safe without a password.":"Your requests and balances are waiting for you."),e("ul",{class:"lg-tiles"},...tiles)))}
+// Bends what is behind the rim of the glass, like a lens. Only Chromium can do this; other browsers keep the plain frosted glass.
+function LGBEND(box){
+ if(!(navigator.userAgentData&&navigator.userAgentData.brands.some(q=>q.brand==="Chromium")))return;
+ let NS="http://www.w3.org/2000/svg",mk=(n,a)=>{let q=document.createElementNS(NS,n);for(let k2 in a)q.setAttribute(k2,a[k2]);return q};
+ let svg=mk("svg",{width:0,height:0,"aria-hidden":"true",style:"position:absolute"}),fl=mk("filter",{id:"lg-bend",filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse",x:0,y:0,"color-interpolation-filters":"sRGB"}),im=mk("feImage",{x:0,y:0,result:"map",preserveAspectRatio:"none"});
+ fl.append(im,mk("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:70,xChannelSelector:"R",yChannelSelector:"G"}));svg.append(fl);box.append(svg);
+ let draw=()=>{let W=box.offsetWidth,H2=box.offsetHeight;if(!W||!H2)return;
+  let k2=4,w2=Math.ceil(W/k2),h2=Math.ceil(H2/k2),c=document.createElement("canvas"),g=c.getContext("2d"),d=g.createImageData(w2,h2),R=30,edge=26;c.width=w2;c.height=h2;
+  for(let y=0;y<h2;y++)for(let x2=0;x2<w2;x2++){
+   let px=(x2+.5)*k2-W/2,py=(y+.5)*k2-H2/2,qx=Math.abs(px)-W/2+R,qy=Math.abs(py)-H2/2+R,ax=Math.max(qx,0),ay=Math.max(qy,0),l=Math.hypot(ax,ay),dist=R-l-Math.min(Math.max(qx,qy),0),nx=l?ax/l:qx>qy?1:0,ny=l?ay/l:qx>qy?0:1,f2=Math.pow(Math.max(0,1-dist/edge),2),o=(y*w2+x2)*4;
+   d.data[o]=128-127*f2*nx*Math.sign(px);d.data[o+1]=128-127*f2*ny*Math.sign(py);d.data[o+2]=128;d.data[o+3]=255}
+  g.putImageData(d,0,0);for(let q of [fl,im]){q.setAttribute("width",W);q.setAttribute("height",H2)}im.setAttribute("href",c.toDataURL());box.classList.add("lg-liquid")};
+ new ResizeObserver(draw).observe(box)}
+// Between the email and code steps the dark pane glides to the other side while the form changes places with it.
+function LGSLIDE(box,a){
+ if(!a||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ let pane=box.querySelector(".lg-pane"),form=box.querySelector(".lg-form"),b2=pane.getBoundingClientRect();
+  pane.animate([{transform:`translate(${a.left-b2.left}px,${a.top-b2.top}px)`},{transform:"none"}],{duration:750,easing:"cubic-bezier(.6,.05,.2,1)"});
+  form.animate([{opacity:0,filter:"blur(9px)"},{opacity:0,filter:"blur(9px)",offset:.35},{opacity:1,filter:"blur(0)"}],{duration:850,easing:"ease-out"});
+  pane.firstChild.animate([{opacity:0,filter:"blur(6px)"},{opacity:0,filter:"blur(6px)",offset:.45},{opacity:1,filter:"blur(0)"}],{duration:950,easing:"ease-out"})}
+function LGDONE(form){
+ let ring=e("span",{class:"lg-ring","aria-hidden":"true"});ring.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ let box=form.closest(".si-box");form.closest(".lg-form").replaceChildren(e("div",{class:"lg-done",role:"status"},ring,e("h2",{},"You're in"),e("p",{class:"lg-sub"},"Opening your HR home…")));
+ box.querySelector(".lg-pill").textContent="All set";box.querySelector(".lg-pane h3").textContent="Good to have you back";box.querySelector(".lg-pane p").textContent="Your requests and balances are loading.";
+ box.querySelectorAll(".lg-tile").forEach((q,i)=>{q.classList.toggle("now",i===2);i===1&&(q.querySelector(".lg-n").textContent="✓");i===2?q.setAttribute("aria-current","step"):q.removeAttribute("aria-current")})}
+function j(t,n,s,top,step="email"){
  let lamp=e("div",{class:"lp-lamp"});lamp.innerHTML=LPSVG;
  let cord=e("button",{type:"button",class:"lp-cord"}),hint=e("p",{class:"lp-hint","aria-live":"polite"});lamp.append(cord);
- let card=e("main",{class:"lp-card"},e("div",{class:"si-box"},top||null,e("h2",{},t),e("p",{class:"muted",style:"margin:0 0 22px"},n),s));
+ let card=e("main",{class:"lp-card"},e("div",{class:"si-box lg-"+step+(LPON?"":" lg-new")},LGPANE(step),e("div",{class:"lg-form"},top||null,e("h2",{},t),e("p",{class:"lg-sub"},n),s)));
  let cv=e("canvas",{class:"lp-dust","aria-hidden":"true"});
- let wrap=e("div",{class:"lp"+(LPON?" on":"")},cv,e("div",{class:"lp-logo"},e("span",{class:"si-tile"},e("img",{src:LG,alt:""})),"iSkala HR"),e("section",{class:"lp-stage"},lamp,hint),card);
+ let wrap=e("div",{class:"lp"+(LPON?" on":"")},e("div",{class:"lp-room","aria-hidden":"true"}),cv,e("div",{class:"lp-logo"},e("span",{class:"si-tile"},e("img",{src:LG,alt:""})),"iSkala HR"),e("section",{class:"lp-stage"},lamp,hint),card);
  LPWIRE(wrap,lamp,cord,hint,card);requestAnimationFrame(()=>LPDUST(wrap,cv));
  return wrap}
+// Puts a sign-in step on the page, remembering where the dark pane was so it can glide from there.
+function LGSHOW(step,view){
+ let old=L.querySelector(".lg-pane"),from=old&&LPON&&!old.closest(".lg-"+step)?old.getBoundingClientRect():null;
+ w(L,view);let box=view.querySelector(".si-box");LGBEND(box);LGSLIDE(box,from)}
 function M(t=""){let n=e("input",{type:"email",name:"email",autocomplete:"email",required:!0,value:t,placeholder:"name@iskala.net",class:"si-in"}),s=e("button",{type:"submit",class:"btn primary wide si-btn"},"Send me a code"),
  note=e("div",{class:"si-note"},"Only iSkala work emails can sign in. Trouble? Contact HR."),
  r=e("form",{class:"stack",style:"gap:18px"},m("Work email",n),s,note);
  r.addEventListener("submit",a=>{a.preventDefault(),H(s,!0,"Sending…"),u("auth.requestCode",{email:n.value}).then(l=>K(n.value.trim(),l.message)).catch(l=>{f("error",C(l)),H(s,!1,"Send me a code")})});
- w(L,j("Sign in","We'll email you a 6-digit code. No password needed.",r)),n.focus()}
+ LGSHOW("email",j("Sign in","We'll email you a 6-digit code. No password needed.",r)),n.focus()}
 function K(t,n){
  let boxes=[...Array(6)].map((_,i)=>e("input",{inputmode:"numeric",autocomplete:i===0?"one-time-code":"off",maxlength:6,class:"si-d","aria-label":`Digit ${i+1}`}));
  let a=e("button",{type:"submit",class:"btn primary wide si-btn"},"Sign in");
@@ -627,10 +699,10 @@ function K(t,n){
  rs.addEventListener("click",()=>{rs.disabled=!0,rs.textContent="Sending…",u("auth.requestCode",{email:t}).then(()=>{f("ok","A new code is on its way."),start()}).catch(x2=>{f("error",C(x2)),rs.disabled=!1,rs.textContent="Resend code"})});
  let l=e("form",{class:"stack",style:"gap:18px"},e("fieldset",{class:"si-fs"},e("legend",{},"Code"),e("div",{class:"si-digits"},...boxes)),a,e("div",{class:"si-row"},e("span",{class:"muted"},"Didn't get it? Check spam."),rs));
  let busy=!1;
- l.addEventListener("submit",o=>{o.preventDefault();if(busy)return;let c2=code();if(c2.length!==6){f("error","Enter all 6 digits.");boxes[c2.length].focus();return}busy=!0,H(a,!0,"Signing in…"),u("auth.verifyCode",{email:t,code:c2,remember:!1}).then(i=>(clearInterval(tm),T.set(i.token),Y())).catch(i=>{busy=!1,f("error",C(i)),H(a,!1,"Sign in"),boxes.forEach(b2=>b2.value=""),boxes[0].focus()})});
+ l.addEventListener("submit",o=>{o.preventDefault();if(busy)return;let c2=code();if(c2.length!==6){f("error","Enter all 6 digits.");boxes[c2.length].focus();return}busy=!0,H(a,!0,"Signing in…"),u("auth.verifyCode",{email:t,code:c2,remember:!1}).then(i=>(clearInterval(tm),T.set(i.token),LGDONE(l),Y())).catch(i=>{busy=!1,f("error",C(i)),H(a,!1,"Sign in"),boxes.forEach(b2=>b2.value=""),boxes[0].focus()})});
  let back=e("a",{href:"#",class:"si-back",onclick:o=>{o.preventDefault(),clearInterval(tm),M(t)}},"← Use a different email");
- let sub=e("span",{},"We sent a 6-digit code to ",e("b",{style:"color:var(--ink)"},t),". It expires in 10 minutes.");
- w(L,j("Check your inbox",sub,l,back)),start(),boxes[0].focus()}
+ let sub=e("span",{},"We sent a 6-digit code to ",e("b",{},t),". It expires in 10 minutes.");
+ LGSHOW("code",j("Check your inbox",sub,l,back,"code")),start(),boxes[0].focus()}
 
 window.addEventListener("hashchange",_);Y();})();
 
