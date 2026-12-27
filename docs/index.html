@@ -465,19 +465,22 @@ function PBLOCK(d,reload){let pm=d.permissions,parts=[],top=[];
  return parts}
 function WBLOCK(d,reload){let wf=d.wfh,parts=[],top=[];
  if(!wf)return parts;
- let DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],days=wf.limits.days,dl=days?days.map(x2=>DN[x2]).join(", ").replace(/, ([^,]*)$/," and $1"):"",tn=TM[wf.team]?(wf.team==="BOTH"?"iSkala and GTMENA":TM[wf.team]):"";
+ let DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],up=wf.upcoming,
+  dl=y=>y.map(x2=>DN[x2]).join(", ").replace(/, ([^,]*)$/," and $1"),tn=t=>t==="BOTH"?"iSkala and GTMENA":TM[t]||"",
+  rules=(lm,t)=>lm.days?[e("li",{},t?`${tn(t)} team: ${dl(lm.days)}.`:`${dl(lm.days)}. No team is set yet; HR can add it.`),e("li",{},"Tuesday is an office day for everyone.")]:[];
  let info=e("section",{class:"card"},e("h2",{style:"margin:0"},"Your allowance"),
   e("div",{class:"lv-bal"},e("div",{class:"lv-top"},e("span",{style:"font-weight:600;font-size:14px"},"This week"),e("span",{class:"small muted"},e("b",{style:"color:var(--ink)"},String(wf.weekRemaining))," of ",String(wf.limits.perWeek)," left")),e("div",{class:"hm-bar"},e("i",{style:`width:${wf.limits.perWeek?Math.round(wf.weekRemaining/wf.limits.perWeek*100):0}%`})),e("span",{class:"small muted"},`${HMD(wf.weekStart)} – ${HMD(wf.weekEnd)}`)),
-  e("ul",{class:"small muted",style:"margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px"},e("li",{},`Up to ${wf.limits.perWeek} day${wf.limits.perWeek===1?"":"s"} a week.`),days?e("li",{},tn?`${tn} team: ${dl}.`:`${dl}. No team is set yet; HR can add it.`):null,days?e("li",{},"Tuesday is an office day for everyone."):null,e("li",{},`Available from ${wf.eligibleFrom} (${wf.limits.tenureMonths} months of service).`),wf.limits.blockBridge?e("li",{},"Not on the working days on both sides of a weekend or holiday (Thursday and Sunday)."):null,e("li",{},"You can also use /wfh in Slack.")));
+  e("ul",{class:"small muted",style:"margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px"},e("li",{},`Up to ${wf.limits.perWeek} day${wf.limits.perWeek===1?"":"s"} a week.`),...rules(wf.limits,wf.team),e("li",{},`Available from ${wf.eligibleFrom} (${wf.limits.tenureMonths} months of service).`),wf.limits.blockBridge?e("li",{},"Not on the working days on both sides of a weekend or holiday (Thursday and Sunday)."):null,e("li",{},"You can also use /wfh in Slack.")),
+  up?e("div",{style:"margin-top:14px"},e("span",{class:"small",style:"font-weight:600"},`From ${HMW(up.from)}`),e("ul",{class:"small muted",style:"margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px"},e("li",{},`Up to ${up.limits.perWeek} day${up.limits.perWeek===1?"":"s"} a week.`),...rules(up.limits,up.team))):null);
  if(d.canRequest){let dt=e("input",{name:"date",type:"date",required:!0}),
   rs=e("textarea",{name:"reason",rows:2,maxlength:300}),
   live=e("div",{class:"lv-live",hidden:!0,role:"status"}),
   sb=e("button",{type:"submit",class:"btn primary"},"Request WFH"),
   fm=e("form",{class:"grid2"},m("Date",dt),m("Reason (optional)",rs),e("div",{class:"span2"},live),e("div",{class:"row end span2"},sb));
-  dt.addEventListener("change",()=>{if(!dt.value){live.hidden=!0;return}let wd=new Date(dt.value+"T00:00:00Z").getUTCDay();live.hidden=!1;
-   if(days&&days.indexOf(wd)<0){live.className="lv-live warn";live.textContent=wd===2?"Tuesday is an office day for everyone.":wd>4?`${HMW(dt.value)} is a weekend day.`:`${DN[wd]} is not a WFH day for the ${tn} team. Choose ${dl.replace(" and "," or ")}.`}
-   else if(wf.limits.blockBridge&&(wd===4||wd===0)){live.className="lv-live warn";live.textContent=`${HMW(dt.value)} is next to the weekend, so WFH is usually not allowed that day.`}
-   else{live.className="lv-live";live.textContent=`WFH on ${HMW(dt.value)}. It counts toward that week's ${wf.limits.perWeek}-day allowance.`}});
+  dt.addEventListener("change",()=>{if(!dt.value){live.hidden=!0;return}let wd=new Date(dt.value+"T00:00:00Z").getUTCDay();live.hidden=!1;let nx=up&&dt.value>=up.from,lm=nx?up.limits:wf.limits,tm=nx?up.team:wf.team,days=lm.days;
+   if(days&&days.indexOf(wd)<0){live.className="lv-live warn";live.textContent=wd===2?"Tuesday is an office day for everyone.":wd>4?`${HMW(dt.value)} is a weekend day.`:`${DN[wd]} is not a WFH day for the ${tn(tm)} team. Choose ${dl(days).replace(" and "," or ")}.`}
+   else if(lm.blockBridge&&(wd===4||wd===0)){live.className="lv-live warn";live.textContent=`${HMW(dt.value)} is next to the weekend, so WFH is usually not allowed that day.`}
+   else{live.className="lv-live";live.textContent=`WFH on ${HMW(dt.value)}. It counts toward that week's ${lm.perWeek}-day allowance.`}});
   fm.addEventListener("submit",ev=>{ev.preventDefault(),H(sb,!0,"Submitting…"),E(async()=>{try{let v2=I(fm);let r2=await u("wfh.request",{employeeId:d.employee.id,date:v2.date,reason:v2.reason});f("ok",r2&&r2.status==="APPROVED"?`WFH approved for ${HMW(v2.date)}.`:"WFH requested.")}finally{H(sb,!1,"Request WFH"),await reload()}})});
   top.push(e("section",{class:"card"},e("h2",{style:"margin:0 0 14px"},"Request work from home"),fm))}
  top.push(info);
